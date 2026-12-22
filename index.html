@@ -712,10 +712,23 @@
       isHostMode = false;
 
       if (isFirebaseReady && db) {
+        showToast('Menghubungkan ke pelabuhan ' + currentRoom + '...');
         const roomRef = db.ref('kapalangka_rooms/' + currentRoom);
-        roomRef.once('value', snap => {
+        let responded = false;
+        const timer = setTimeout(() => {
+          if (!responded) {
+            responded = true;
+            showToast('Tidak ada respon server. Pastikan Realtime Database Firebase sudah dibuat (test mode).');
+          }
+        }, 4000);
+
+        roomRef.once('value').then(snap => {
+          if (responded) return;
+          responded = true;
+          clearTimeout(timer);
+
           if (!snap.exists()) {
-            showToast(`Pelabuhan "${currentRoom}" tidak ditemukan. Cek kode dari guru ya!`);
+            showToast(`Pelabuhan "${currentRoom}" belum dibuat guru. Cek kodenya ya!`);
             return;
           }
           const data = snap.val();
@@ -742,7 +755,10 @@
             }
           });
         }).catch(() => {
-          showToast('Gagal terhubung ke database. Pastikan Realtime Database sudah aktif (test mode).');
+          if (responded) return;
+          responded = true;
+          clearTimeout(timer);
+          showToast('Gagal terhubung ke Firebase. Pastikan Realtime Database aktif (test mode).');
         });
       } else {
         totalQuestions = 8;
@@ -758,19 +774,6 @@
       myName = 'Kamu';
       currentRoom = '';
       isHostMode = false;
-      totalQuestions = 8;
-      questions = generateQuestions(totalQuestions);
-
-      // Hanya murid yang bergabung (tanpa bot/dummy)
-      playersData = {
-        [myId]: { name: myName, avatar: myBoat, score: 0, progress: 0 }
-      };
-      showToast(`Berhasil bergabung ke pelabuhan ${currentRoom}!`);
-      beginRace();
-    }
-
-    function startSoloRace() {
-      myName = 'Kamu';
       totalQuestions = 8;
       questions = generateQuestions(totalQuestions);
       playersData = {
