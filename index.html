@@ -5,372 +5,330 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>KapalAngka - Balap Perahu Matematika SD</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Fredoka yang ramah anak SD -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Firebase SDK (Realtime Database untuk Mabar 1 Kelas) -->
+  <!-- Firebase SDK (Compat) untuk Mabar 1 Kelas Real-Time -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  
-  <style>
-    :root {
-      --ocean-top: #00b4d8;
-      --ocean-mid: #0077b6;
-      --ocean-deep: #023e8a;
-      --sand: #ffd166;
-      --coral: #ff6b6b;
-      --navy: #1d3557;
-    }
 
+  <style>
     * {
-      box-sizing: border-box;
       font-family: 'Fredoka', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: linear-gradient(180deg, #90e0ef 0%, #48cae4 35%, #0096c7 35%, #0077b6 100%);
+      background: linear-gradient(180deg, #48cae4 0%, #90e0ef 42%, #0096c7 42%, #0077b6 100%);
       min-height: 100vh;
-      color: var(--navy);
+      color: #1d3557;
       overflow-x: hidden;
-      position: relative;
-    }
-
-    .cloud {
-      position: fixed;
-      font-size: 3rem;
-      opacity: 0.75;
-      z-index: 0;
-      animation: floatCloud 30s linear infinite;
-      pointer-events: none;
-    }
-    .cloud:nth-child(1) { top: 4%; left: -10%; animation-duration: 28s; }
-    .cloud:nth-child(2) { top: 14%; left: -20%; animation-duration: 38s; animation-delay: 4s; }
-    @keyframes floatCloud {
-      from { transform: translateX(-10vw); }
-      to { transform: translateX(115vw); }
-    }
-
-    .wave-bg {
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.15) 0px,
-        rgba(255, 255, 255, 0.15) 40px,
-        transparent 40px,
-        transparent 80px
-      );
-      animation: moveWave 3s linear infinite;
-    }
-    @keyframes moveWave {
-      from { background-position: 0 0; }
-      to { background-position: 80px 0; }
     }
 
     .game-card {
       background: rgba(255, 255, 255, 0.96);
-      border: 4px solid var(--navy);
+      border: 4px solid #1d3557;
       border-radius: 24px;
-      box-shadow: 0 8px 0 var(--navy);
+      box-shadow: 0 8px 0 #1d3557;
     }
 
     .btn-3d {
-      border: 3px solid var(--navy);
+      border: 3px solid #1d3557;
       border-radius: 18px;
-      box-shadow: 0 5px 0 var(--navy);
+      box-shadow: 0 5px 0 #1d3557;
       transition: transform 0.1s, box-shadow 0.1s;
-      cursor: pointer;
     }
     .btn-3d:active {
       transform: translateY(4px);
-      box-shadow: 0 1px 0 var(--navy);
+      box-shadow: 0 1px 0 #1d3557;
     }
 
+    /* Layar */
     .screen { display: none; }
-    .screen.active { display: block; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Lintasan Laut */
     .sea-track {
-      background: linear-gradient(180deg, #0096c7 0%, #023e8a 100%);
-      border: 4px solid var(--navy);
-      border-radius: 20px;
       position: relative;
+      background: linear-gradient(180deg, #0077b6 0%, #023e8a 100%);
+      border: 4px solid #1d3557;
+      border-radius: 20px;
       overflow: hidden;
+    }
+    .wave-bg {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255,255,255,0.06) 0px,
+        rgba(255,255,255,0.06) 10px,
+        transparent 10px,
+        transparent 20px
+      );
     }
     .lane {
       position: relative;
-      height: 54px;
-      border-bottom: 2px dashed rgba(255,255,255,0.35);
+      height: 46px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.35);
       display: flex;
       align-items: center;
     }
     .lane:last-child { border-bottom: none; }
-
-    .boat-wrapper {
+    .boat {
       position: absolute;
       left: 0%;
-      transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: 1.9rem;
+      transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+      filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.35));
       display: flex;
       align-items: center;
-      z-index: 2;
-      animation: bobbing 2s ease-in-out infinite;
+      gap: 4px;
     }
-    @keyframes bobbing {
-      0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-4px) rotate(2deg); }
+    .boat-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.92);
+      color: #1d3557;
+      padding: 1px 6px;
+      border-radius: 99px;
+      border: 1.5px solid #1d3557;
+      white-space: nowrap;
     }
-
     .finish-buoy {
       position: absolute;
-      right: 16px;
+      right: 14px;
       top: 0;
       bottom: 0;
-      width: 14px;
+      width: 12px;
       background: repeating-linear-gradient(
         0deg,
         #fff,
-        #fff 10px,
-        #ff6b6b 10px,
-        #ff6b6b 20px
+        #fff 8px,
+        #e63946 8px,
+        #e63946 16px
       );
-      border-left: 3px solid var(--navy);
-      border-right: 3px solid var(--navy);
+      border-left: 2px solid #1d3557;
       z-index: 1;
     }
 
+    /* Pilihan Kapal */
     .boat-opt {
-      border: 3px solid var(--navy);
+      border: 3px solid #1d3557;
       border-radius: 16px;
       background: #fff;
+      font-size: 1.8rem;
+      padding: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 0 var(--navy);
-      transition: all 0.15s;
+      box-shadow: 0 3px 0 #1d3557;
+      transition: transform 0.1s;
     }
     .boat-opt.selected {
       background: #ffd166;
-      transform: scale(1.08);
+      transform: scale(1.06);
     }
 
+    /* Tombol Opsi Jawaban */
     .opt-btn {
-      background: #ffffff;
-      border: 3px solid var(--navy);
+      background: #fff;
+      border: 3px solid #1d3557;
       border-radius: 16px;
-      padding: 14px;
-      font-size: 1.35rem;
+      padding: 14px 10px;
+      font-size: 1.3rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 5px 0 var(--navy);
-      transition: all 0.1s;
+      box-shadow: 0 4px 0 #1d3557;
+      transition: transform 0.1s, background 0.15s;
     }
     .opt-btn:hover { background: #fff3b0; }
-    .opt-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
+    .opt-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d3557; }
     .opt-btn.correct { background: #06d6a0 !important; color: #fff; }
-    .opt-btn.wrong { background: #ff6b6b !important; color: #fff; }
+    .opt-btn.wrong { background: #ef476f !important; color: #fff; }
 
-    #toastBox {
+    /* Awan */
+    .cloud {
       position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: none;
+      font-size: 3rem;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 28s linear infinite;
+    }
+    .cloud:nth-child(1) { top: 6%; animation-duration: 30s; }
+    .cloud:nth-child(2) { top: 18%; animation-duration: 38s; animation-delay: 8s; }
+    @keyframes drift {
+      from { transform: translateX(-15vw); }
+      to { transform: translateX(115vw); }
     }
   </style>
 </head>
-<body class="p-3 sm:p-5">
+<body class="pb-10">
   <div class="cloud">☁️</div>
-  <div class="cloud">⛵</div>
+  <div class="cloud">☁️</div>
 
-  <div id="toastBox" class="game-card bg-[#ffd166] px-5 py-3 font-bold text-center text-base shadow-xl"></div>
-
-  <div class="max-w-3xl mx-auto relative z-10 pb-8">
-    <!-- Header Utama -->
+  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-5">
+    <!-- HEADER -->
     <header class="text-center mb-4">
-      <div class="inline-block bg-[#ffd166] text-[#1d3557] font-bold text-xs sm:text-sm px-4 py-1 rounded-full border-3 border-[#1d3557] shadow-[0_3px_0_#1d3557] mb-2">
+      <div class="inline-block bg-[#ffd166] text-[#1d3557] font-bold text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-[#1d3557] shadow-[0_3px_0_#1d3557] mb-2">
         ⚓ Matematika Kelas 4 SD/MI • Tema Maritim
       </div>
-      <h1 class="text-4xl sm:text-5xl font-bold text-white drop-shadow-[0_4px_0_#1d3557]" style="-webkit-text-stroke: 2px #1d3557;">
+      <h1 class="text-4xl sm:text-5xl font-bold text-white drop-shadow-[3px_3px_0_#1d3557]">
         KapalAngka! 🚢
       </h1>
-      <p class="font-semibold text-[#1d3557] bg-white/80 inline-block px-4 py-1 rounded-full mt-2 border-2 border-[#1d3557] text-sm sm:text-base">
+      <p class="mt-1 inline-block bg-white/90 text-[#1d3557] font-bold text-sm px-4 py-1 rounded-full border-2 border-[#1d3557]">
         Balap Perahu Matematika & Mabar 1 Kelas
       </p>
       <div class="mt-2">
-        <span id="connStatus" class="text-xs font-bold bg-white/90 text-[#1d3557] px-3 py-1 rounded-full border-2 border-[#1d3557]">
-          🟢 Menghubungkan ke server mabar...
+        <span id="connStatus" class="inline-block bg-white/90 text-xs font-bold px-3 py-1 rounded-full border-2 border-[#1d3557]">
+          🟡 Menghubungkan ke server...
         </span>
       </div>
     </header>
 
     <!-- ================= SCREEN 1: BERANDA ================= -->
     <section id="screenHome" class="screen active">
-      <div class="game-card p-5 sm:p-6 mb-4">
-        <div class="text-center mb-4">
-          <div class="text-5xl mb-2">🌊🚤🏝️</div>
-          <h2 class="text-xl sm:text-2xl font-bold">Ahoy, Kapten Kecil! Siap Berlayar?</h2>
-          <p class="text-sm sm:text-base text-slate-600 font-medium">Pilih menu di bawah untuk mulai belajar & balapan di lautan!</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onclick="showScreen('screenTP')" class="btn-3d bg-[#ffd166] p-4 font-bold text-lg flex items-center justify-center gap-2">
+      <div class="game-card p-5">
+        <h2 class="text-center font-bold text-lg mb-4">Pilih menu di bawah untuk mulai belajar & balapan di lautan!</h2>
+        <div class="flex flex-col gap-3">
+          <button onclick="showScreen('screenTP')" class="btn-3d bg-[#ffd166] w-full py-3.5 font-bold text-lg">
             🎯 Tujuan Pembelajaran (TP)
           </button>
-          <button onclick="showScreen('screenMateri')" class="btn-3d bg-[#90e0ef] p-4 font-bold text-lg flex items-center justify-center gap-2">
+          <button onclick="showScreen('screenMateri')" class="btn-3d bg-[#90e0ef] w-full py-3.5 font-bold text-lg">
             📚 Materi Matematika SD
           </button>
-          <button onclick="showScreen('screenJoin')" class="btn-3d bg-[#06d6a0] p-4 font-bold text-lg flex items-center justify-center gap-2">
+          <button onclick="showScreen('screenGuide')" class="btn-3d bg-[#ade8f4] w-full py-3.5 font-bold text-lg">
+            📖 Cara Penggunaan
+          </button>
+          <button onclick="showScreen('screenJoin')" class="btn-3d bg-[#06d6a0] w-full py-3.5 font-bold text-lg">
             🎮 Gabung Mabar (Murid)
           </button>
-          <button onclick="showScreen('screenHost')" class="btn-3d bg-[#ff9f1c] text-white p-4 font-bold text-lg flex items-center justify-center gap-2">
+          <button onclick="showScreen('screenHost')" class="btn-3d bg-[#ff9f1c] text-white w-full py-3.5 font-bold text-lg">
             👨‍🏫 Buat Kelas (Guru)
           </button>
+          <button onclick="startSoloRace()" class="btn-3d bg-[#c77dff] text-white w-full py-3.5 font-bold text-lg">
+            🚤 Latihan Balap Sendiri (Lawan Bot)
+          </button>
         </div>
-
-        <button onclick="startSoloRace()" class="btn-3d bg-[#c77dff] text-white w-full p-4 font-bold text-lg mt-3 flex items-center justify-center gap-2">
-          🚤 Latihan Balap Sendiri (Lawan Bot)
-        </button>
-
-        <button onclick="showScreen('screenGuide')" class="btn-3d bg-[#f8f9fa] text-[#1d3557] w-full p-3 font-bold text-base mt-3 flex items-center justify-center gap-2">
-          📖 Cara Penggunaan
-        </button>
       </div>
     </section>
 
-    <!-- ================= SCREEN: CARA PENGGUNAAN ================= -->
-    <section id="screenGuide" class="screen">
-      <div class="game-card p-5 sm:p-6">
-        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">📖 Cara Penggunaan</h2>
-
-        <div class="space-y-3 mb-4 text-sm sm:text-base">
-          <div class="bg-[#fff8e7] border-3 border-[#f77f00] rounded-2xl p-4">
-            <h3 class="font-bold text-[#c15100] text-lg mb-1">1. Untuk Guru (Membuat Kelas Mabar)</h3>
-            <ul class="list-disc pl-5 space-y-1 font-medium">
-              <li>Pilih menu <b>Buat Kelas (Guru)</b>.</li>
-              <li>Masukkan <b>Kode Pelabuhan</b> bebas sesuai keinginan (contoh: <code>KELAS4A</code>), lalu pilih jumlah soal.</li>
-              <li>Tekan <b>Buka Pelabuhan &amp; Buat Kode</b>, lalu bagikan kode tersebut ke murid.</li>
-              <li>Tunggu murid bergabung, lalu tekan <b>Mulai Balapan Sekarang!</b></li>
-            </ul>
-          </div>
-
-          <div class="bg-[#e8f8f5] border-3 border-[#06d6a0] rounded-2xl p-4">
-            <h3 class="font-bold text-[#0b6e4f] text-lg mb-1">2. Untuk Murid (Gabung Mabar 1 Kelas)</h3>
-            <ul class="list-disc pl-5 space-y-1 font-medium">
-              <li>Pilih menu <b>Gabung Mabar (Murid)</b>.</li>
-              <li>Isi nama panggilan, masukkan <b>Kode Pelabuhan</b> dari guru, dan pilih kapal balapmu.</li>
-              <li>Tekan <b>Berlayar ke Kelas!</b> dan jawab soal matematika dengan cepat &amp; tepat agar kapalmu melaju paling depan.</li>
-            </ul>
-          </div>
-
-          <div class="bg-[#f3e8ff] border-3 border-[#7209b7] rounded-2xl p-4">
-            <h3 class="font-bold text-[#480ca8] text-lg mb-1">3. Latihan Mandiri (Sendiri)</h3>
-            <p class="font-medium">Pilih menu <b>Latihan Balap Sendiri (Lawan Bot)</b> untuk berlatih berhitung melawan kapal bot kapan saja.</p>
-          </div>
-        </div>
-
-        <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] w-full py-3 font-bold text-lg">
-          ⬅️ Kembali ke Beranda
-        </button>
-      </div>
-    </section>
-
-    <!-- ================= SCREEN 2: TUJUAN PEMBELAJARAN (TP) ================= -->
+    <!-- ================= SCREEN 2: TUJUAN PEMBELAJARAN ================= -->
     <section id="screenTP" class="screen">
-      <div class="game-card p-5 sm:p-6">
-        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">🎯 Tujuan Pembelajaran (TP)</h2>
-        
+      <div class="game-card p-5">
+        <h2 class="text-2xl font-bold mb-3">🎯 Tujuan Pembelajaran (TP)</h2>
         <div class="bg-[#e0fbfc] border-3 border-[#0077b6] rounded-2xl p-4 mb-3">
-          <h3 class="font-bold text-[#023e8a] text-lg mb-1">Capaian Pembelajaran (Fase B - Kelas 4 SD/MI)</h3>
-          <p class="text-sm sm:text-base leading-relaxed">
-            Murid menunjukkan pemahaman dan intuisi bilangan cacah serta mampu melakukan operasi hitung penjumlahan, pengurangan, perkalian, dan pembagian dalam konteks kehidupan sehari-hari (termasuk konteks maritim & kelautan).
-          </p>
+          <h3 class="font-bold text-[#023e8a] mb-1">Capaian Pembelajaran (Fase B - Kelas 4 SD/MI)</h3>
+          <p class="text-sm leading-relaxed">Pada akhir fase B, murid menunjukkan pemahaman bilangan cacah serta dapat melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian.</p>
         </div>
-
-        <div class="bg-[#fff3e0] border-3 border-[#f77f00] rounded-2xl p-4 mb-4">
-          <h3 class="font-bold text-[#c15100] text-lg mb-2">Rincian Tujuan Pembelajaran:</h3>
-          <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base font-medium">
-            <li><b>TP 1:</b> Murid mampu menyelesaikan operasi penjumlahan dan pengurangan bilangan cacah dengan cepat dan tepat.</li>
+        <div class="bg-[#fff3b0] border-3 border-[#ff9f1c] rounded-2xl p-4 mb-4">
+          <h3 class="font-bold text-[#b45309] mb-2">Tujuan Pembelajaran:</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed">
+            <li><b>TP 1:</b> Murid mampu menyelesaikan penjumlahan dan pengurangan bilangan cacah dengan cepat dan tepat.</li>
             <li><b>TP 2:</b> Murid mampu menghitung hasil perkalian dan pembagian dasar dengan benar.</li>
-            <li><b>TP 3:</b> Murid mampu memecahkan soal cerita bertema maritim (ikan, perahu, kerang, dan nelayan).</li>
-            <li><b>TP 4:</b> Murid menunjukkan sikap sportif, percaya diri, dan semangat berkompetisi secara sehat bersama teman sekelas.</li>
+            <li><b>TP 3:</b> Murid mampu memecahkan soal cerita sederhana bertema maritim dan kehidupan sehari-hari.</li>
+            <li><b>TP 4:</b> Murid menunjukkan sikap sportif, percaya diri, dan semangat berkompetisi sehat bersama teman sekelas.</li>
           </ul>
         </div>
-
-        <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] w-full py-3 font-bold text-lg">
-          ⬅️ Kembali ke Beranda
-        </button>
+        <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] w-full py-3 font-bold">⬅️ Kembali ke Beranda</button>
       </div>
     </section>
 
-    <!-- ================= SCREEN 3: MATERI BELAJAR ================= -->
+    <!-- ================= SCREEN 3: MATERI ================= -->
     <section id="screenMateri" class="screen">
-      <div class="game-card p-5 sm:p-6">
-        <h2 class="text-2xl font-bold mb-4">📚 Materi Ringkas: Hitung Maritim</h2>
+      <div class="game-card p-5 space-y-3">
+        <h2 class="text-2xl font-bold">📚 Materi Ringkas Matematika SD</h2>
 
-        <div class="space-y-3 mb-4">
-          <div class="bg-[#e8f8f5] border-3 border-[#06d6a0] rounded-2xl p-4">
-            <h3 class="font-bold text-[#0b6e4f] text-lg">1. Penjumlahan (+) • Menambah Tangkapan Ikan</h3>
-            <p class="text-sm mb-1">Menggabungkan dua kelompok benda agar menjadi lebih banyak.</p>
-            <span class="inline-block bg-[#1d3557] text-[#ffd166] font-bold px-3 py-1 rounded-lg">24 + 15 = 39 ikan</span>
-          </div>
-
-          <div class="bg-[#eef7ff] border-3 border-[#0077b6] rounded-2xl p-4">
-            <h3 class="font-bold text-[#023e8a] text-lg">2. Pengurangan (−) • Ikan Terjual di Pasar</h3>
-            <p class="text-sm mb-1">Mengambil sebagian benda sehingga sisanya berkurang.</p>
-            <span class="inline-block bg-[#1d3557] text-[#ffd166] font-bold px-3 py-1 rounded-lg">50 − 18 = 32 ikan</span>
-          </div>
-
-          <div class="bg-[#f3e8ff] border-3 border-[#7209b7] rounded-2xl p-4">
-            <h3 class="font-bold text-[#480ca8] text-lg">3. Perkalian (×) • Keranjang Ikan</h3>
-            <p class="text-sm mb-1">Penjumlahan berulang dari bilangan yang sama.</p>
-            <span class="inline-block bg-[#1d3557] text-[#ffd166] font-bold px-3 py-1 rounded-lg">4 × 6 = 24</span>
-          </div>
-
-          <div class="bg-[#fff8e7] border-3 border-[#f77f00] rounded-2xl p-4">
-            <h3 class="font-bold text-[#c15100] text-lg">4. Pembagian (÷) • Berbagi Sama Rata</h3>
-            <p class="text-sm mb-1">Membagi benda sama banyak. Kebalikan dari perkalian!</p>
-            <span class="inline-block bg-[#1d3557] text-[#ffd166] font-bold px-3 py-1 rounded-lg">24 ÷ 6 = 4</span>
-          </div>
+        <div class="bg-[#fff8e7] border-2 border-[#ff9f1c] rounded-2xl p-3">
+          <h3 class="font-bold text-[#c15100]">1. Penjumlahan (+)</h3>
+          <p class="text-sm">Menggabungkan dua kelompok benda menjadi lebih banyak.</p>
+          <div class="inline-block mt-1 bg-[#1d3557] text-[#ffd166] px-3 py-1 rounded-lg font-bold">24 + 15 = 39</div>
         </div>
 
-        <div class="flex gap-3">
+        <div class="bg-[#eef7ff] border-2 border-[#0077b6] rounded-2xl p-3">
+          <h3 class="font-bold text-[#023e8a]">2. Pengurangan (−)</h3>
+          <p class="text-sm">Mengambil sebagian benda sehingga sisanya berkurang.</p>
+          <div class="inline-block mt-1 bg-[#1d3557] text-[#ffd166] px-3 py-1 rounded-lg font-bold">50 − 18 = 32</div>
+        </div>
+
+        <div class="bg-[#f3e8ff] border-2 border-[#7209b7] rounded-2xl p-3">
+          <h3 class="font-bold text-[#480ca8]">3. Perkalian (×)</h3>
+          <p class="text-sm">Penjumlahan berulang dari bilangan yang sama.</p>
+          <div class="inline-block mt-1 bg-[#1d3557] text-[#ffd166] px-3 py-1 rounded-lg font-bold">4 × 6 = 24</div>
+        </div>
+
+        <div class="bg-[#e8f8f5] border-2 border-[#2d6a4f] rounded-2xl p-3">
+          <h3 class="font-bold text-[#1b4332]">4. Pembagian (÷)</h3>
+          <p class="text-sm">Membagi sama rata. Kebalikan dari perkalian.</p>
+          <div class="inline-block mt-1 bg-[#1d3557] text-[#ffd166] px-3 py-1 rounded-lg font-bold">24 ÷ 6 = 4</div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
           <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] flex-1 py-3 font-bold">⬅️ Beranda</button>
-          <button onclick="startSoloRace()" class="btn-3d bg-[#06d6a0] flex-1 py-3 font-bold">Coba Balapan! 🚤</button>
+          <button onclick="startSoloRace()" class="btn-3d bg-[#06d6a0] flex-1 py-3 font-bold">Latihan! 🚀</button>
         </div>
       </div>
     </section>
 
-    <!-- ================= SCREEN 4: HOST (GURU) ================= -->
+    <!-- ================= SCREEN 4: CARA PENGGUNAAN ================= -->
+    <section id="screenGuide" class="screen">
+      <div class="game-card p-5 space-y-3">
+        <h2 class="text-2xl font-bold">📖 Cara Penggunaan</h2>
+        <div class="bg-[#eef7ff] border-2 border-[#0077b6] rounded-2xl p-4 text-sm space-y-2 leading-relaxed">
+          <p><b>1. Untuk Guru (Mabar 1 Kelas):</b></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Buka menu <b>Buat Kelas (Guru)</b>.</li>
+            <li>Ketik <b>Kode Pelabuhan</b> bebas sesuai keinginan (misal: <code>MTK4A</code>) dan pilih jumlah soal.</li>
+            <li>Klik <b>Buka Pelabuhan & Buat Kode</b> lalu tulis kode di papan tulis.</li>
+            <li>Setelah semua murid bergabung, klik <b>Mulai Balapan Sekarang!</b> Guru akan otomatis masuk ke <b>Mode Penonton</b> untuk memantau perahu dan skor seluruh murid secara langsung.</li>
+          </ul>
+          <p class="pt-2"><b>2. Untuk Murid (Gabung Mabar):</b></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Buka menu <b>Gabung Mabar (Murid)</b>.</li>
+            <li>Masukkan nama, <b>Kode Pelabuhan</b> dari guru, dan pilih kapal balapmu.</li>
+            <li>Klik <b>Berlayar ke Kelas!</b> lalu tunggu sampai guru memulai balapan.</li>
+            <li>Jawab soal secepat dan setepat mungkin agar kapalmu sampai garis finis!</li>
+          </ul>
+          <p class="pt-2"><b>3. Latihan Mandiri:</b> Pilih <b>Latihan Balap Sendiri (Lawan Bot)</b> untuk berlatih sendiri kapan saja.</p>
+        </div>
+        <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] w-full py-3 font-bold">⬅️ Kembali ke Beranda</button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 5: RUANG GURU (HOST) ================= -->
     <section id="screenHost" class="screen">
-      <div class="game-card p-5 sm:p-6">
-        <h2 class="text-2xl font-bold mb-2">👨‍🏫 Ruang Guru (Host Balapan)</h2>
-        <p class="text-sm text-slate-600 mb-4">Tulis <b>Kode Pelabuhan</b> buatanmu di papan tulis agar seluruh murid 1 kelas bisa bergabung.</p>
+      <div class="game-card p-5">
+        <h2 class="text-2xl font-bold mb-1">👨‍🏫 Ruang Guru (Host Balapan)</h2>
+        <p class="text-sm text-slate-600 mb-3">Tulis <b>Kode Pelabuhan</b> buatanmu di papan tulis agar seluruh murid 1 kelas bisa bergabung.</p>
 
         <label class="font-bold text-sm">Kode Pelabuhan (Bebas Ganti):</label>
-        <input id="customHostCode" type="text" placeholder="Contoh: KELAS4A atau MTK01" maxlength="10" class="w-full p-3 border-3 border-[#1d3557] rounded-xl font-bold mt-1 mb-3 bg-slate-50 uppercase">
+        <input type="text" id="hostCustomCode" placeholder="Contoh: KELAS4A (kosongkan = acak)" maxlength="10"
+          class="w-full mt-1 mb-3 px-4 py-3 border-3 border-[#1d3557] rounded-2xl font-bold text-lg uppercase bg-slate-50 outline-none focus:bg-[#fff9db]">
 
         <label class="font-bold text-sm">Jumlah Soal Balapan:</label>
-        <select id="hostQuestionCount" class="w-full p-3 border-3 border-[#1d3557] rounded-xl font-bold mt-1 mb-4 bg-slate-50">
-          <option value="5">5 Soal (Pelayaran Pendek)</option>
+        <select id="hostQuestionCount"
+          class="w-full mt-1 mb-4 px-4 py-3 border-3 border-[#1d3557] rounded-2xl font-bold bg-slate-50 outline-none">
+          <option value="5">5 Soal (Pemanasan Cepat)</option>
           <option value="8" selected>8 Soal (Pelayaran Sedang)</option>
           <option value="10">10 Soal (Tantangan Samudra)</option>
         </select>
 
-        <button id="btnCreateRoom" onclick="createRoom()" class="btn-3d bg-[#ff9f1c] text-white w-full py-3 font-bold text-lg">
+        <button id="btnOpenPort" onclick="createRoom()" class="btn-3d bg-[#ff9f1c] text-white w-full py-3.5 font-bold text-lg">
           ⚓ Buka Pelabuhan & Buat Kode
         </button>
 
-        <div id="hostLobby" class="hidden mt-5">
-          <div class="bg-[#ffd166] border-4 border-dashed border-[#1d3557] rounded-2xl p-4 text-center mb-4">
+        <div id="hostLobbyArea" class="hidden mt-4">
+          <div class="bg-[#ffd166] border-4 border-dashed border-[#1d3557] rounded-2xl p-3 text-center mb-3">
             <div class="text-xs font-bold uppercase tracking-wider">Kode Pelabuhan</div>
-            <div id="hostRoomCode" class="text-4xl sm:text-5xl font-bold tracking-widest mt-1">-----</div>
+            <div id="hostRoomCode" class="text-4xl font-bold tracking-widest mt-1">-----</div>
           </div>
 
-          <p class="font-bold text-center mb-2">Kapten yang sudah merapat (<span id="hostPlayerCount">0</span>):</p>
-          <div id="hostPlayerList" class="flex flex-wrap gap-2 justify-center mb-4"></div>
+          <p class="text-center font-bold mb-2">Kapten yang sudah merapat (<span id="playerCount">0</span>):</p>
+          <div id="hostPlayerList" class="flex flex-wrap justify-center gap-2 mb-4 min-h-[40px]"></div>
 
-          <button onclick="startHostRace()" class="btn-3d bg-[#06d6a0] w-full py-4 font-bold text-xl">
+          <button onclick="startHostRace()" class="btn-3d bg-[#06d6a0] w-full py-3.5 font-bold text-lg">
             🏁 Mulai Balapan Sekarang!
           </button>
         </div>
@@ -381,59 +339,63 @@
       </div>
     </section>
 
-    <!-- ================= SCREEN 5: GABUNG MABAR (MURID) ================= -->
+    <!-- ================= SCREEN 6: GABUNG MABAR (MURID) ================= -->
     <section id="screenJoin" class="screen">
-      <div class="game-card p-5 sm:p-6">
+      <div class="game-card p-5">
         <h2 class="text-2xl font-bold mb-3">🎮 Gabung Mabar 1 Kelas</h2>
 
         <label class="font-bold text-sm">Nama Kamu (Kapten):</label>
-        <input id="studentName" type="text" placeholder="Contoh: Budi" maxlength="12" class="w-full p-3 border-3 border-[#1d3557] rounded-xl font-bold mt-1 mb-3 bg-slate-50">
+        <input type="text" id="studentName" placeholder="Contoh: Budi" maxlength="14"
+          class="w-full mt-1 mb-3 px-4 py-3 border-3 border-[#1d3557] rounded-2xl font-bold bg-slate-50 outline-none focus:bg-[#fff9db]">
 
         <label class="font-bold text-sm">Kode Pelabuhan dari Guru:</label>
-        <input id="joinCode" type="text" placeholder="Contoh: KELAS4A" maxlength="10" class="w-full p-3 border-3 border-[#1d3557] rounded-xl font-bold mt-1 mb-3 bg-slate-50 uppercase">
+        <input type="text" id="joinCode" placeholder="Contoh: KELAS4A" maxlength="10"
+          class="w-full mt-1 mb-3 px-4 py-3 border-3 border-[#1d3557] rounded-2xl font-bold uppercase bg-slate-50 outline-none focus:bg-[#fff9db]">
 
         <label class="font-bold text-sm">Pilih Kapal Balapmu:</label>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-2 mb-4" id="boatPicker">
-          <div class="boat-opt selected text-3xl py-2 text-center" data-av="⛵">⛵</div>
-          <div class="boat-opt text-3xl py-2 text-center" data-av="🚤">🚤</div>
-          <div class="boat-opt text-3xl py-2 text-center" data-av="🚢">🚢</div>
-          <div class="boat-opt text-3xl py-2 text-center" data-av="🛶">🛶</div>
-          <div class="boat-opt text-3xl py-2 text-center" data-av="🛥️">🛥️</div>
-          <div class="boat-opt text-3xl py-2 text-center" data-av="🦈">🦈</div>
+        <div id="boatPicker" class="grid grid-cols-3 gap-2 mt-2 mb-4">
+          <button type="button" class="boat-opt selected" data-av="⛵">⛵</button>
+          <button type="button" class="boat-opt" data-av="🚤">🚤</button>
+          <button type="button" class="boat-opt" data-av="🚢">🚢</button>
+          <button type="button" class="boat-opt" data-av="🛶">🛶</button>
+          <button type="button" class="boat-opt" data-av="🛥️">🛥️</button>
+          <button type="button" class="boat-opt" data-av="🦈">🦈</button>
         </div>
 
-        <button id="btnJoinRoom" onclick="joinRoom()" class="btn-3d bg-[#06d6a0] w-full py-3 font-bold text-lg">
+        <button id="btnJoinClass" onclick="joinRoom()" class="btn-3d bg-[#06d6a0] w-full py-3.5 font-bold text-lg">
           Berlayar ke Kelas! 🌊
         </button>
 
-        <div id="joinStatus" class="hidden mt-3 p-3 rounded-xl border-2 border-[#1d3557] bg-[#fff3b0] text-center font-bold text-sm"></div>
+        <p id="joinStatus" class="text-center font-bold text-sm mt-3 min-h-[22px] text-[#d62828]"></p>
 
-        <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold mt-3">
+        <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold mt-2">
           ⬅️ Kembali
         </button>
       </div>
     </section>
 
-    <!-- ================= SCREEN 5B: RUANG TUNGGU MURID ================= -->
+    <!-- ================= SCREEN 7: RUANG TUNGGU MURID ================= -->
     <section id="screenWait" class="screen">
       <div class="game-card p-6 text-center">
-        <div class="text-5xl mb-2 animate-bounce" id="waitBoatIcon">⛵</div>
-        <h2 class="text-2xl font-bold mb-1">Sudah Merapat di Pelabuhan <span id="waitRoomCode" class="text-[#ff9f1c]">-----</span>!</h2>
-        <p class="font-bold text-lg mb-2">Halo, Kapten <span id="waitPlayerName">Murid</span>!</p>
-        <p class="text-slate-600 font-medium mb-4">Menunggu Kapten Guru menekan tombol <b>Mulai Balapan</b>... Balapan akan dimulai otomatis di HP kamu.</p>
-        <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold">
-          ⬅️ Keluar ke Beranda
+        <h2 class="text-2xl font-bold mb-2">⏳ Menunggu Guru Memulai...</h2>
+        <p class="font-semibold mb-2">Kamu sudah merapat di pelabuhan <b id="waitCode" class="text-[#0077b6]">-----</b></p>
+        <div id="waitAvatar" class="text-6xl my-4">⛵</div>
+        <p class="text-lg font-bold">Siap-siap ya, Kapten <span id="waitName">Murid</span>!</p>
+        <p class="text-sm text-slate-500 mt-1">Balapan dimulai otomatis saat guru menekan tombol mulai.</p>
+        <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold mt-5">
+          Keluar Pelabuhan
         </button>
       </div>
     </section>
 
-    <!-- ================= SCREEN 6: ARENA BALAP & KUIS ================= -->
+    <!-- ================= SCREEN 8: ARENA BALAP & KUIS / PENONTON GURU ================= -->
     <section id="screenGame" class="screen">
       <div class="sea-track wave-bg p-3 mb-4" id="raceTrack">
         <div class="finish-buoy"></div>
       </div>
 
-      <div class="game-card p-5">
+      <!-- Panel Kuis untuk Murid & Solo -->
+      <div id="quizCard" class="game-card p-5">
         <div class="flex justify-between items-center mb-3">
           <span id="quizProgress" class="bg-[#1d3557] text-white px-4 py-1 rounded-full font-bold text-sm">Soal 1/8</span>
           <span id="quizScore" class="bg-[#ff9f1c] text-white px-4 py-1 rounded-full font-bold text-sm">Poin: 0 ⭐</span>
@@ -447,20 +409,30 @@
 
         <p id="feedbackText" class="text-center font-bold text-lg mt-3 min-h-[28px]"></p>
       </div>
+
+      <!-- Panel Penonton Khusus Guru (Host) -->
+      <div id="hostMonitorCard" class="hidden game-card p-5">
+        <div class="flex justify-between items-center mb-3">
+          <span class="bg-[#ff9f1c] text-white px-4 py-1 rounded-full font-bold text-sm">👀 Mode Penonton (Guru)</span>
+          <span id="hostRoomBadge" class="bg-[#1d3557] text-white px-4 py-1 rounded-full font-bold text-sm">Kode: -----</span>
+        </div>
+        <h3 class="text-xl font-bold text-center mb-3">📊 Pantau Skor Langsung Semua Murid</h3>
+        <div id="hostLiveScores" class="space-y-2 mb-4"></div>
+        <button onclick="finishRace()" class="btn-3d bg-[#06d6a0] w-full py-3 font-bold text-lg">
+          🏁 Akhiri Balapan & Lihat Juara
+        </button>
+      </div>
     </section>
 
-    <!-- ================= SCREEN 7: HASIL & PAPAN JUARA ================= -->
+    <!-- ================= SCREEN 9: HASIL & PAPAN JUARA ================= -->
     <section id="screenResult" class="screen">
-      <div class="game-card p-6 text-center">
-        <div class="text-5xl mb-2">🏆🏝️</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mb-1">Sampai di Pulau Harta!</h2>
-        <p class="text-slate-600 font-medium mb-4">Inilah peringkat kapten tercepat hari ini:</p>
-
+      <div class="game-card p-5 text-center">
+        <h2 class="text-2xl font-bold mb-1">🏆 Garis Finis! Hebat Sekali!</h2>
+        <p class="text-sm text-slate-600 mb-4">Berikut hasil balapan perahu matematika hari ini:</p>
         <div id="leaderboardList" class="space-y-2 text-left mb-5"></div>
-
-        <div class="flex gap-3">
-          <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] flex-1 py-3 font-bold text-lg">🏠 Beranda</button>
-          <button onclick="startSoloRace()" class="btn-3d bg-[#06d6a0] flex-1 py-3 font-bold text-lg">🔄 Balap Lagi</button>
+        <div class="flex gap-2">
+          <button onclick="showScreen('screenHome')" class="btn-3d bg-[#ffd166] flex-1 py-3 font-bold">🏠 Beranda</button>
+          <button onclick="startSoloRace()" class="btn-3d bg-[#06d6a0] flex-1 py-3 font-bold">🔄 Main Lagi</button>
         </div>
       </div>
     </section>
@@ -468,7 +440,7 @@
 
   <script>
     // ==============================================================
-    // 0. KONFIGURASI FIREBASE REALTIME DATABASE (MABAR 1 KELAS)
+    // 1. KONFIGURASI FIREBASE (REAL-TIME MABAR 1 KELAS)
     // ==============================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAEFXuEdYcEpLca-uEndDtRGNj81igXi5c",
@@ -483,30 +455,22 @@
 
     let db = null;
     let isFirebaseReady = false;
-    let isHostMode = false;
-
     try {
-      if (typeof firebase !== 'undefined') {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        isFirebaseReady = true;
-        const st = document.getElementById('connStatus');
-        if (st) st.innerText = '🟢 Server Mabar Online (Siap 1 Kelas!)';
-      }
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      isFirebaseReady = true;
+      document.getElementById('connStatus').innerText = "🟢 Server Mabar Online (Siap 1 Kelas!)";
     } catch (e) {
-      const st = document.getElementById('connStatus');
-      if (st) st.innerText = '🟡 Mode Offline (Lokal)';
+      document.getElementById('connStatus').innerText = "🟡 Mode Lokal (Offline)";
     }
 
     // ==============================================================
-    // 1. EFEK SUARA CERIA (Web Audio API)
+    // 2. EFEK SUARA CERIA (Web Audio API)
     // ==============================================================
     let audioCtx = null;
     function playTone(freq, type = 'sine', duration = 0.15) {
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -520,41 +484,27 @@
         osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
     }
-
     function soundCorrect() {
-      playTone(523, 'triangle', 0.1);
-      setTimeout(() => playTone(659, 'triangle', 0.12), 90);
-      setTimeout(() => playTone(784, 'triangle', 0.2), 180);
+      playTone(523, 'triangle', 0.12);
+      setTimeout(() => playTone(659, 'triangle', 0.14), 90);
+      setTimeout(() => playTone(784, 'triangle', 0.22), 180);
     }
     function soundWrong() {
-      playTone(220, 'sawtooth', 0.16);
-      setTimeout(() => playTone(170, 'sawtooth', 0.22), 140);
+      playTone(240, 'sawtooth', 0.18);
+      setTimeout(() => playTone(180, 'sawtooth', 0.22), 130);
     }
     function soundWin() {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.25), i * 110));
     }
 
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.innerText = msg;
-      box.style.display = 'block';
-      setTimeout(() => { box.style.display = 'none'; }, 2800);
-    }
-
-    function setJoinStatus(msg, bg = '#fff3b0') {
-      const el = document.getElementById('joinStatus');
-      if (!el) return;
-      el.innerText = msg;
-      el.style.background = bg;
-      el.classList.remove('hidden');
-    }
-
     // ==============================================================
-    // 2. VARIABEL & NAVIGASI
+    // 3. STATE & NAVIGASI
     // ==============================================================
-    let myId = 'kapten_' + Math.random().toString(36).slice(2, 7);
-    let myName = 'Kamu';
-    let myBoat = '⛵';
+    let currentRoom = "";
+    let myId = "k_" + Math.random().toString(36).substr(2, 6);
+    let myName = "Murid";
+    let myAvatar = "⛵";
+    let isHostMode = false;
     let totalQuestions = 8;
     let currentQIndex = 0;
     let score = 0;
@@ -568,102 +518,75 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    document.querySelectorAll('.boat-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        document.querySelectorAll('.boat-opt').forEach(o => o.classList.remove('selected'));
-        opt.classList.add('selected');
-        myBoat = opt.getAttribute('data-av');
-        playTone(600, 'sine', 0.08);
+    document.querySelectorAll('.boat-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.boat-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        myAvatar = btn.getAttribute('data-av');
       });
     });
 
     // ==============================================================
-    // 3. GENERATOR SOAL MATEMATIKA SD TEMA MARITIM
+    // 4. GENERATOR SOAL MATEMATIKA SD (MARITIM)
     // ==============================================================
     function generateQuestions(count) {
       const list = [];
       for (let i = 0; i < count; i++) {
         const type = Math.floor(Math.random() * 5);
-        let q = '', ans = 0;
-
+        let q = "", ans = 0;
         if (type === 0) {
           const a = Math.floor(Math.random() * 40) + 12;
           const b = Math.floor(Math.random() * 30) + 6;
-          q = `🐟 ${a} + ${b} = ...`;
+          q = `⚓ ${a} + ${b} = ...`;
           ans = a + b;
         } else if (type === 1) {
-          const a = Math.floor(Math.random() * 45) + 30;
+          const a = Math.floor(Math.random() * 50) + 30;
           const b = Math.floor(Math.random() * 25) + 5;
-          q = `🐚 ${a} − ${b} = ...`;
+          q = `🌊 ${a} − ${b} = ...`;
           ans = a - b;
         } else if (type === 2) {
           const a = Math.floor(Math.random() * 8) + 2;
-          const b = Math.floor(Math.random() * 9) + 2;
-          q = `⚓ ${a} × ${b} = ...`;
+          const b = Math.floor(Math.random() * 8) + 2;
+          q = `🐟 ${a} × ${b} = ...`;
           ans = a * b;
         } else if (type === 3) {
-          const b = Math.floor(Math.random() * 7) + 2;
+          const b = Math.floor(Math.random() * 8) + 2;
           const res = Math.floor(Math.random() * 8) + 2;
-          const a = b * res;
-          q = `🏝️ ${a} ÷ ${b} = ...`;
+          q = `🐚 ${b * res} ÷ ${b} = ...`;
           ans = res;
         } else {
-          const cerita = [
-            () => {
-              const a = Math.floor(Math.random() * 14) + 8;
-              const b = Math.floor(Math.random() * 12) + 5;
-              return { q: `Nelayan menangkap ${a} ikan tongkol dan ${b} ikan kakap. Berapa total ikannya?`, ans: a + b };
-            },
-            () => {
-              const a = Math.floor(Math.random() * 20) + 25;
-              const b = Math.floor(Math.random() * 12) + 5;
-              return { q: `Di dermaga ada ${a} perahu. Sebanyak ${b} perahu pergi melaut. Berapa sisa perahunya?`, ans: a - b };
-            },
-            () => {
-              const k = Math.floor(Math.random() * 5) + 2;
-              const isi = Math.floor(Math.random() * 6) + 3;
-              return { q: `Ada ${k} keranjang kepiting. Setiap keranjang berisi ${isi} ekor. Total kepitingnya adalah...`, ans: k * isi };
-            }
-          ];
-          const picked = cerita[Math.floor(Math.random() * cerita.length)]();
-          q = picked.q;
-          ans = picked.ans;
+          const a = Math.floor(Math.random() * 20) + 15;
+          const b = Math.floor(Math.random() * 10) + 5;
+          q = `Di dermaga ada ${a} perahu. Sebanyak ${b} perahu pergi melaut. Berapa sisa perahunya?`;
+          ans = a - b;
         }
 
         const opts = new Set([ans]);
         while (opts.size < 4) {
-          const offset = (Math.floor(Math.random() * 6) + 1) * (Math.random() < 0.5 ? 1 : -1);
-          const fake = ans + offset;
+          const diff = (Math.floor(Math.random() * 6) + 1) * (Math.random() < 0.5 ? 1 : -1);
+          const fake = ans + diff;
           if (fake > 0 && fake !== ans) opts.add(fake);
         }
-
-        list.push({
-          q,
-          ans,
-          opts: Array.from(opts).sort(() => Math.random() - 0.5)
-        });
+        list.push({ q, ans, opts: Array.from(opts).sort(() => Math.random() - 0.5) });
       }
       return list;
     }
 
     // ==============================================================
-    // 4. MODE HOST (GURU), JOIN (MURID), & LATIHAN MANDIRI
+    // 5. MODE GURU (HOST - HANYA PENONTON)
     // ==============================================================
-    let currentRoom = '';
-
     function createRoom() {
-      const customInput = document.getElementById('customHostCode');
-      const customCode = customInput ? customInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
-      currentRoom = customCode || String(Math.floor(10000 + Math.random() * 90000));
-      totalQuestions = parseInt(document.getElementById('hostQuestionCount').value, 10) || 8;
-      questions = generateQuestions(totalQuestions);
       isHostMode = true;
+      clearInterval(botTimer);
+      const custom = document.getElementById('hostCustomCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      currentRoom = custom || String(Math.floor(10000 + Math.random() * 90000));
+      totalQuestions = parseInt(document.getElementById('hostQuestionCount').value);
+      questions = generateQuestions(totalQuestions);
+      playersData = {};
 
       document.getElementById('hostRoomCode').innerText = currentRoom;
-      document.getElementById('hostLobby').classList.remove('hidden');
-      document.getElementById('btnCreateRoom').classList.add('hidden');
-
-      playersData = {};
+      document.getElementById('hostLobbyArea').classList.remove('hidden');
+      document.getElementById('btnOpenPort').classList.add('hidden');
       renderHostList();
 
       if (isFirebaseReady && db) {
@@ -679,135 +602,155 @@
           renderHostList();
           if (document.getElementById('screenGame').classList.contains('active')) {
             renderTrack();
+            if (isHostMode) renderHostLiveScores();
           }
         });
       }
-      showToast(`Pelabuhan ${currentRoom} dibuka!`);
     }
 
     function renderHostList() {
       const keys = Object.keys(playersData);
-      document.getElementById('hostPlayerCount').innerText = keys.length;
-      const listEl = document.getElementById('hostPlayerList');
+      document.getElementById('playerCount').innerText = keys.length;
+      const el = document.getElementById('hostPlayerList');
       if (keys.length === 0) {
-        listEl.innerHTML = `<span class="text-sm text-slate-500 font-medium">Menunggu murid bergabung dengan kode <b>${currentRoom}</b>...</span>`;
+        el.innerHTML = '<span class="text-sm text-slate-500">Menunggu murid bergabung...</span>';
         return;
       }
-      listEl.innerHTML = keys.map(k =>
+      el.innerHTML = keys.map(k =>
         `<span class="bg-slate-100 border-2 border-[#1d3557] px-3 py-1 rounded-full font-bold text-sm">${playersData[k].avatar} ${playersData[k].name}</span>`
       ).join('');
     }
 
     function startHostRace() {
-      myName = 'Kapten Guru';
-      myBoat = '⛵';
       isHostMode = true;
-      playersData[myId] = { name: myName, avatar: myBoat, score: 0, progress: 0 };
-
+      // Guru TIDAK ditambahkan ke playersData agar hanya menjadi penonton
       if (isFirebaseReady && db && currentRoom) {
-        db.ref('kapalangka_rooms/' + currentRoom + '/players/' + myId).set(playersData[myId]);
         db.ref('kapalangka_rooms/' + currentRoom + '/status').set('playing');
       }
-      beginRace();
+      showScreen('screenGame');
+      document.getElementById('quizCard').classList.add('hidden');
+      document.getElementById('hostMonitorCard').classList.remove('hidden');
+      document.getElementById('hostRoomBadge').innerText = 'Kode: ' + currentRoom;
+      renderTrack();
+      renderHostLiveScores();
     }
 
-    function joinRoom() {
-      const nameVal = document.getElementById('studentName').value.trim();
-      const codeVal = document.getElementById('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!nameVal || !codeVal) {
-        setJoinStatus('Isi nama dan kode pelabuhan dari guru dulu ya! ⚓', '#ffd6e0');
+    function renderHostLiveScores() {
+      const container = document.getElementById('hostLiveScores');
+      const sorted = Object.values(playersData).sort((a, b) => (b.score || 0) - (a.score || 0));
+      if (sorted.length === 0) {
+        container.innerHTML = '<p class="text-center text-slate-500 font-medium">Belum ada murid yang masuk...</p>';
         return;
       }
-      myName = nameVal;
-      currentRoom = codeVal;
-      isHostMode = false;
-
-      if (isFirebaseReady && db) {
-        setJoinStatus('⏳ Menghubungkan ke pelabuhan ' + currentRoom + '...', '#fff3b0');
-        const btn = document.getElementById('btnJoinRoom');
-        btn.disabled = true;
-
-        const roomRef = db.ref('kapalangka_rooms/' + currentRoom);
-        let responded = false;
-        const timer = setTimeout(() => {
-          if (!responded) {
-            responded = true;
-            btn.disabled = false;
-            setJoinStatus('⚠️ Server belum merespons. Pastikan Realtime Database di Firebase sudah dibuat (test mode).', '#ffd6e0');
-          }
-        }, 4500);
-
-        roomRef.once('value').then(snap => {
-          if (responded) return;
-          responded = true;
-          clearTimeout(timer);
-          btn.disabled = false;
-
-          if (!snap.exists()) {
-            setJoinStatus(`❌ Pelabuhan "${currentRoom}" belum dibuat guru. Cek kodenya lagi ya!`, '#ffd6e0');
-            return;
-          }
-          const data = snap.val();
-          totalQuestions = data.totalQuestions || 8;
-          questions = data.questions || generateQuestions(totalQuestions);
-
-          const myPlayerObj = { name: myName, avatar: myBoat, score: 0, progress: 0 };
-          roomRef.child('players/' + myId).set(myPlayerObj);
-
-          document.getElementById('waitRoomCode').innerText = currentRoom;
-          document.getElementById('waitPlayerName').innerText = myName;
-          document.getElementById('waitBoatIcon').innerText = myBoat;
-          showScreen('screenWait');
-
-          roomRef.child('players').on('value', plSnap => {
-            playersData = plSnap.val() || {};
-            if (document.getElementById('screenGame').classList.contains('active')) {
-              renderTrack();
-            }
-          });
-
-          roomRef.child('status').on('value', stSnap => {
-            if (stSnap.val() === 'playing') {
-              if (!document.getElementById('screenGame').classList.contains('active')) {
-                beginRace();
-              }
-            }
-          });
-        }).catch(() => {
-          if (responded) return;
-          responded = true;
-          clearTimeout(timer);
-          btn.disabled = false;
-          setJoinStatus('❌ Gagal terhubung ke Firebase. Pastikan Realtime Database aktif (test mode).', '#ffd6e0');
-        });
-      } else {
-        totalQuestions = 8;
-        questions = generateQuestions(totalQuestions);
-        playersData = {
-          [myId]: { name: myName, avatar: myBoat, score: 0, progress: 0 }
-        };
-        beginRace();
-      }
+      const medals = ['🥇', '🥈', '🥉'];
+      container.innerHTML = sorted.map((p, idx) => `
+        <div class="flex justify-between items-center p-3 rounded-2xl border-2 border-[#1d3557] font-bold bg-slate-50">
+          <span>${medals[idx] || (idx + 1) + '.'} ${p.avatar} ${p.name}</span>
+          <span class="text-[#0077b6]">${p.score || 0} Poin (${p.progress || 0}%)</span>
+        </div>
+      `).join('');
     }
 
-    function startSoloRace() {
-      myName = 'Kamu';
-      currentRoom = '';
+    // ==============================================================
+    // 6. MODE MURID (GABUNG MABAR)
+    // ==============================================================
+    function joinRoom() {
+      const statusEl = document.getElementById('joinStatus');
+      const btn = document.getElementById('btnJoinClass');
+      const nameVal = document.getElementById('studentName').value.trim();
+      const codeVal = document.getElementById('joinCode').value.trim().toUpperCase();
+
+      if (!nameVal || !codeVal) {
+        statusEl.innerText = "Mohon isi Nama Kamu dan Kode Pelabuhan dari Guru!";
+        return;
+      }
+
       isHostMode = false;
+      myName = nameVal;
+      currentRoom = codeVal;
+      statusEl.innerText = "Menghubungkan ke pelabuhan...";
+      btn.disabled = true;
+
+      if (!isFirebaseReady || !db) {
+        btn.disabled = false;
+        statusEl.innerText = "Koneksi online belum tersedia.";
+        return;
+      }
+
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (!finished) {
+          finished = true;
+          btn.disabled = false;
+          statusEl.innerText = "Server belum merespons. Coba lagi sebentar.";
+        }
+      }, 6000);
+
+      const roomRef = db.ref('kapalangka_rooms/' + currentRoom);
+      roomRef.once('value', snap => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        btn.disabled = false;
+
+        if (!snap.exists()) {
+          statusEl.innerText = "Kode Pelabuhan tidak ditemukan! Cek lagi dari guru ya.";
+          return;
+        }
+
+        const r = snap.val();
+        totalQuestions = r.totalQuestions || 8;
+        questions = r.questions || generateQuestions(totalQuestions);
+
+        roomRef.child('players/' + myId).set({
+          name: myName,
+          avatar: myAvatar,
+          score: 0,
+          progress: 0
+        });
+
+        statusEl.innerText = "";
+        document.getElementById('waitCode').innerText = currentRoom;
+        document.getElementById('waitName').innerText = myName;
+        document.getElementById('waitAvatar').innerText = myAvatar;
+        showScreen('screenWait');
+
+        roomRef.child('players').on('value', pl => {
+          playersData = pl.val() || {};
+          if (document.getElementById('screenGame').classList.contains('active')) {
+            renderTrack();
+          }
+        });
+
+        roomRef.child('status').on('value', st => {
+          if (st.val() === 'playing' && document.getElementById('screenWait').classList.contains('active')) {
+            beginRace();
+          }
+        });
+      });
+    }
+
+    // ==============================================================
+    // 7. MODE LATIHAN MANDIRI (LAWAN BOT)
+    // ==============================================================
+    function startSoloRace() {
+      clearInterval(botTimer);
+      isHostMode = false;
+      currentRoom = "";
+      myName = "Kamu";
       totalQuestions = 8;
       questions = generateQuestions(totalQuestions);
       playersData = {
-        [myId]: { name: myName, avatar: myBoat, score: 0, progress: 0 },
-        b1: { name: 'Kapal Paus', avatar: '🐋', score: 0, progress: 0 },
-        b2: { name: 'Kapal Hiu', avatar: '🦈', score: 0, progress: 0 }
+        [myId]: { name: myName, avatar: myAvatar, score: 0, progress: 0 },
+        bot1: { name: "Siti", avatar: "🚤", score: 0, progress: 0 },
+        bot2: { name: "Dika", avatar: "🦈", score: 0, progress: 0 }
       };
       beginRace();
 
-      clearInterval(botTimer);
       botTimer = setInterval(() => {
-        ['b1', 'b2'].forEach(bid => {
+        ['bot1', 'bot2'].forEach(bid => {
           if (playersData[bid] && playersData[bid].progress < 100 && Math.random() < 0.45) {
-            playersData[bid].progress = Math.min(100, playersData[bid].progress + (100 / totalQuestions));
+            playersData[bid].progress = Math.min(100, Math.round(playersData[bid].progress + (100 / totalQuestions)));
             playersData[bid].score += 100;
           }
         });
@@ -815,35 +758,39 @@
       }, 3000);
     }
 
+    // ==============================================================
+    // 8. LOGIKA KUIS, LINTASAN & HASIL
+    // ==============================================================
     function beginRace() {
       currentQIndex = 0;
       score = 0;
+      document.getElementById('quizCard').classList.remove('hidden');
+      document.getElementById('hostMonitorCard').classList.add('hidden');
       showScreen('screenGame');
       renderTrack();
       showQuestion();
     }
 
-    // ==============================================================
-    // 5. LOGIKA BALAPAN & RENDER LINTASAN LAUT
-    // ==============================================================
     function renderTrack() {
       const track = document.getElementById('raceTrack');
+      const keys = Object.keys(playersData);
       let html = '<div class="finish-buoy"></div>';
-      const keys = Object.keys(playersData).slice(0, 5);
-      keys.forEach(k => {
-        const p = playersData[k];
-        const leftPct = Math.min(78, Math.round((p.progress || 0) * 0.78));
-        html += `
-          <div class="lane">
-            <div class="boat-wrapper" style="left:${leftPct}%;">
-              <span class="text-3xl sm:text-4xl drop-shadow-md">${p.avatar}</span>
-              <span class="ml-1 bg-white/90 text-[#1d3557] text-[11px] font-bold px-2 py-0.5 rounded-full border border-[#1d3557] whitespace-nowrap">
-                ${p.name}
-              </span>
+      if (keys.length === 0) {
+        html += '<div class="lane justify-center text-white font-bold text-sm">Menunggu kapal murid...</div>';
+      } else {
+        keys.forEach(k => {
+          const p = playersData[k];
+          const leftPct = Math.min(76, Math.round((p.progress || 0) * 0.76));
+          html += `
+            <div class="lane">
+              <div class="boat" style="left:${leftPct}%;">
+                <span>${p.avatar}</span>
+                <span class="boat-name">${p.name}</span>
+              </div>
             </div>
-          </div>
-        `;
-      });
+          `;
+        });
+      }
       track.innerHTML = html;
     }
 
@@ -856,16 +803,16 @@
       document.getElementById('quizProgress').innerText = `Soal ${currentQIndex + 1}/${questions.length}`;
       document.getElementById('quizScore').innerText = `Poin: ${score} ⭐`;
       document.getElementById('questionText').innerText = item.q;
-      document.getElementById('feedbackText').innerText = '';
+      document.getElementById('feedbackText').innerText = "";
 
       const grid = document.getElementById('optionsGrid');
-      grid.innerHTML = '';
+      grid.innerHTML = "";
       item.opts.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'opt-btn';
-        btn.innerText = opt;
-        btn.onclick = () => checkAnswer(btn, opt, item.ans);
-        grid.appendChild(btn);
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.innerText = opt;
+        b.onclick = () => checkAnswer(b, opt, item.ans);
+        grid.appendChild(b);
       });
     }
 
@@ -877,46 +824,44 @@
         btn.classList.add('correct');
         soundCorrect();
         score += 100;
-        fb.style.color = '#0b6e4f';
-        fb.innerText = '🎉 Mantap Kapten! Kapalmu melaju kencang!';
-        if (playersData[myId]) {
-          playersData[myId].score = score;
-          playersData[myId].progress = Math.min(100, Math.round(((currentQIndex + 1) / questions.length) * 100));
-        }
+        fb.className = "text-center font-bold text-lg mt-3 min-h-[28px] text-[#1b4332]";
+        fb.innerText = "🎉 Hebat! Jawaban benar! Kapalmu melaju!";
       } else {
         btn.classList.add('wrong');
         soundWrong();
-        fb.style.color = '#c1121f';
-        fb.innerText = `🌊 Hampir benar! Jawaban yang tepat: ${correct}`;
-        if (playersData[myId]) {
-          playersData[myId].progress = Math.min(100, Math.round(((currentQIndex + 1) / questions.length) * 100));
-        }
+        fb.className = "text-center font-bold text-lg mt-3 min-h-[28px] text-[#c1121f]";
+        fb.innerText = `😊 Hampir tepat! Jawabannya adalah ${correct}`;
       }
 
+      const progressPct = Math.round(((currentQIndex + 1) / questions.length) * 100);
+      if (playersData[myId]) {
+        playersData[myId].score = score;
+        playersData[myId].progress = progressPct;
+      }
+      if (isFirebaseReady && db && currentRoom && !isHostMode) {
+        db.ref(`kapalangka_rooms/${currentRoom}/players/${myId}`).update({ score, progress: progressPct });
+      }
       renderTrack();
-
-      if (isFirebaseReady && db && currentRoom && playersData[myId]) {
-        db.ref(`kapalangka_rooms/${currentRoom}/players/${myId}`).update({
-          score: playersData[myId].score,
-          progress: playersData[myId].progress
-        });
-      }
 
       setTimeout(() => {
         currentQIndex++;
         showQuestion();
-      }, 1100);
+      }, 1050);
     }
 
     function finishRace() {
       clearInterval(botTimer);
       soundWin();
       showScreen('screenResult');
-
       const sorted = Object.values(playersData).sort((a, b) => (b.score || 0) - (a.score || 0));
       const medals = ['🥇', '🥈', '🥉'];
-      document.getElementById('leaderboardList').innerHTML = sorted.map((p, idx) => `
-        <div class="flex justify-between items-center p-3 rounded-2xl border-3 border-[#1d3557] font-bold text-lg ${idx === 0 ? 'bg-[#ffd166]' : idx === 1 ? 'bg-slate-200' : idx === 2 ? 'bg-[#f4a261] text-white' : 'bg-white'}">
+      const list = document.getElementById('leaderboardList');
+      if (sorted.length === 0) {
+        list.innerHTML = '<p class="text-center text-slate-500">Belum ada data skor murid.</p>';
+        return;
+      }
+      list.innerHTML = sorted.map((p, idx) => `
+        <div class="flex justify-between items-center p-3 rounded-2xl border-3 border-[#1d3557] font-bold ${idx === 0 ? 'bg-[#ffd166]' : idx === 1 ? 'bg-slate-200' : idx === 2 ? 'bg-[#f4a261] text-white' : 'bg-slate-50'}">
           <span>${medals[idx] || (idx + 1) + '.'} ${p.avatar} ${p.name}</span>
           <span>${p.score || 0} Poin</span>
         </div>
