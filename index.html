@@ -723,8 +723,11 @@
         });
 
         roomRef.child('status').on('value', st => {
-          if (st.val() === 'playing' && document.getElementById('screenWait').classList.contains('active')) {
+          const val = st.val();
+          if (val === 'playing' && document.getElementById('screenWait').classList.contains('active')) {
             beginRace();
+          } else if (val === 'finished' && !document.getElementById('screenResult').classList.contains('active')) {
+            finishRace();
           }
         });
       });
@@ -851,6 +854,9 @@
 
     function finishRace() {
       clearInterval(botTimer);
+      if (isHostMode && isFirebaseReady && db && currentRoom) {
+        db.ref('kapalangka_rooms/' + currentRoom + '/status').set('finished');
+      }
       soundWin();
       showScreen('screenResult');
       const sorted = Object.values(playersData).sort((a, b) => (b.score || 0) - (a.score || 0));
