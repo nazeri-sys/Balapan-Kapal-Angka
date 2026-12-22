@@ -36,7 +36,6 @@
       position: relative;
     }
 
-    /* Awan & Burung Laut Dekorasi */
     .cloud {
       position: fixed;
       font-size: 3rem;
@@ -52,7 +51,6 @@
       to { transform: translateX(115vw); }
     }
 
-    /* Animasi Ombak Laut */
     .wave-bg {
       background: repeating-linear-gradient(
         90deg,
@@ -68,7 +66,6 @@
       to { background-position: 80px 0; }
     }
 
-    /* Kartu & Tombol bergaya Kartun 3D */
     .game-card {
       background: rgba(255, 255, 255, 0.96);
       border: 4px solid var(--navy);
@@ -88,7 +85,6 @@
       box-shadow: 0 1px 0 var(--navy);
     }
 
-    /* Transisi Layar */
     .screen { display: none; }
     .screen.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn {
@@ -96,7 +92,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Lintasan Balap Laut */
     .sea-track {
       background: linear-gradient(180deg, #0096c7 0%, #023e8a 100%);
       border: 4px solid var(--navy);
@@ -174,7 +169,6 @@
     .opt-btn.correct { background: #06d6a0 !important; color: #fff; }
     .opt-btn.wrong { background: #ff6b6b !important; color: #fff; }
 
-    /* Custom Modal Toast (Pengganti alert) */
     #toastBox {
       position: fixed;
       top: 20px;
@@ -186,11 +180,9 @@
   </style>
 </head>
 <body class="p-3 sm:p-5">
-  <!-- Dekorasi Langit -->
   <div class="cloud">☁️</div>
   <div class="cloud">⛵</div>
 
-  <!-- Pesan Toast Custom -->
   <div id="toastBox" class="game-card bg-[#ffd166] px-5 py-3 font-bold text-center text-base shadow-xl"></div>
 
   <div class="max-w-3xl mx-auto relative z-10 pb-8">
@@ -410,24 +402,37 @@
           <div class="boat-opt text-3xl py-2 text-center" data-av="🦈">🦈</div>
         </div>
 
-        <button onclick="joinRoom()" class="btn-3d bg-[#06d6a0] w-full py-3 font-bold text-lg">
+        <button id="btnJoinRoom" onclick="joinRoom()" class="btn-3d bg-[#06d6a0] w-full py-3 font-bold text-lg">
           Berlayar ke Kelas! 🌊
         </button>
+
+        <div id="joinStatus" class="hidden mt-3 p-3 rounded-xl border-2 border-[#1d3557] bg-[#fff3b0] text-center font-bold text-sm"></div>
+
         <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold mt-3">
           ⬅️ Kembali
         </button>
       </div>
     </section>
 
+    <!-- ================= SCREEN 5B: RUANG TUNGGU MURID ================= -->
+    <section id="screenWait" class="screen">
+      <div class="game-card p-6 text-center">
+        <div class="text-5xl mb-2 animate-bounce" id="waitBoatIcon">⛵</div>
+        <h2 class="text-2xl font-bold mb-1">Sudah Merapat di Pelabuhan <span id="waitRoomCode" class="text-[#ff9f1c]">-----</span>!</h2>
+        <p class="font-bold text-lg mb-2">Halo, Kapten <span id="waitPlayerName">Murid</span>!</p>
+        <p class="text-slate-600 font-medium mb-4">Menunggu Kapten Guru menekan tombol <b>Mulai Balapan</b>... Balapan akan dimulai otomatis di HP kamu.</p>
+        <button onclick="showScreen('screenHome')" class="btn-3d bg-slate-200 w-full py-3 font-bold">
+          ⬅️ Keluar ke Beranda
+        </button>
+      </div>
+    </section>
+
     <!-- ================= SCREEN 6: ARENA BALAP & KUIS ================= -->
     <section id="screenGame" class="screen">
-      <!-- Lintasan Laut -->
       <div class="sea-track wave-bg p-3 mb-4" id="raceTrack">
         <div class="finish-buoy"></div>
-        <!-- Jalur kapal diisi oleh JavaScript -->
       </div>
 
-      <!-- Kotak Soal -->
       <div class="game-card p-5">
         <div class="flex justify-between items-center mb-3">
           <span id="quizProgress" class="bg-[#1d3557] text-white px-4 py-1 rounded-full font-bold text-sm">Soal 1/8</span>
@@ -468,7 +473,7 @@
     const firebaseConfig = {
       apiKey: "AIzaSyAEFXuEdYcEpLca-uEndDtRGNj81igXi5c",
       authDomain: "balapan-kapal.firebaseapp.com",
-      databaseURL: "https://balapan-kapal-default-rtdb.firebaseio.com",
+      databaseURL: "https://balapan-kapal-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "balapan-kapal",
       storageBucket: "balapan-kapal.firebasestorage.app",
       messagingSenderId: "274894643431",
@@ -533,7 +538,15 @@
       const box = document.getElementById('toastBox');
       box.innerText = msg;
       box.style.display = 'block';
-      setTimeout(() => { box.style.display = 'none'; }, 2400);
+      setTimeout(() => { box.style.display = 'none'; }, 2800);
+    }
+
+    function setJoinStatus(msg, bg = '#fff3b0') {
+      const el = document.getElementById('joinStatus');
+      if (!el) return;
+      el.innerText = msg;
+      el.style.background = bg;
+      el.classList.remove('hidden');
     }
 
     // ==============================================================
@@ -555,7 +568,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Pilihan Kapal
     document.querySelectorAll('.boat-opt').forEach(opt => {
       opt.addEventListener('click', () => {
         document.querySelectorAll('.boat-opt').forEach(o => o.classList.remove('selected'));
@@ -596,7 +608,6 @@
           q = `🏝️ ${a} ÷ ${b} = ...`;
           ans = res;
         } else {
-          // Soal cerita maritim
           const cerita = [
             () => {
               const a = Math.floor(Math.random() * 14) + 8;
@@ -704,7 +715,7 @@
       const nameVal = document.getElementById('studentName').value.trim();
       const codeVal = document.getElementById('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!nameVal || !codeVal) {
-        showToast('Isi nama dan kode pelabuhan dari guru dulu ya! ⚓');
+        setJoinStatus('Isi nama dan kode pelabuhan dari guru dulu ya! ⚓', '#ffd6e0');
         return;
       }
       myName = nameVal;
@@ -712,23 +723,28 @@
       isHostMode = false;
 
       if (isFirebaseReady && db) {
-        showToast('Menghubungkan ke pelabuhan ' + currentRoom + '...');
+        setJoinStatus('⏳ Menghubungkan ke pelabuhan ' + currentRoom + '...', '#fff3b0');
+        const btn = document.getElementById('btnJoinRoom');
+        btn.disabled = true;
+
         const roomRef = db.ref('kapalangka_rooms/' + currentRoom);
         let responded = false;
         const timer = setTimeout(() => {
           if (!responded) {
             responded = true;
-            showToast('Tidak ada respon server. Pastikan Realtime Database Firebase sudah dibuat (test mode).');
+            btn.disabled = false;
+            setJoinStatus('⚠️ Server belum merespons. Pastikan Realtime Database di Firebase sudah dibuat (test mode).', '#ffd6e0');
           }
-        }, 4000);
+        }, 4500);
 
         roomRef.once('value').then(snap => {
           if (responded) return;
           responded = true;
           clearTimeout(timer);
+          btn.disabled = false;
 
           if (!snap.exists()) {
-            showToast(`Pelabuhan "${currentRoom}" belum dibuat guru. Cek kodenya ya!`);
+            setJoinStatus(`❌ Pelabuhan "${currentRoom}" belum dibuat guru. Cek kodenya lagi ya!`, '#ffd6e0');
             return;
           }
           const data = snap.val();
@@ -738,7 +754,10 @@
           const myPlayerObj = { name: myName, avatar: myBoat, score: 0, progress: 0 };
           roomRef.child('players/' + myId).set(myPlayerObj);
 
-          showToast(`Berhasil merapat ke ${currentRoom}! Menunggu guru memulai...`);
+          document.getElementById('waitRoomCode').innerText = currentRoom;
+          document.getElementById('waitPlayerName').innerText = myName;
+          document.getElementById('waitBoatIcon').innerText = myBoat;
+          showScreen('screenWait');
 
           roomRef.child('players').on('value', plSnap => {
             playersData = plSnap.val() || {};
@@ -758,7 +777,8 @@
           if (responded) return;
           responded = true;
           clearTimeout(timer);
-          showToast('Gagal terhubung ke Firebase. Pastikan Realtime Database aktif (test mode).');
+          btn.disabled = false;
+          setJoinStatus('❌ Gagal terhubung ke Firebase. Pastikan Realtime Database aktif (test mode).', '#ffd6e0');
         });
       } else {
         totalQuestions = 8;
